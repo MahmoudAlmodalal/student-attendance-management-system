@@ -19,7 +19,7 @@ The system provides a complete attendance workflow for two roles:
 | User management | Manage system-manager and teaching-assistant accounts. |
 | Student management | Register, update, remove, and assign students to courses. |
 | Lecture management | Add, edit, remove, and list lectures within a course. |
-| Attendance | Record, remove, import, and review attendance by lecture. |
+| Attendance | Record, remove, import, and review lecture attendance by student ID. On import, use the first column of a legacy Excel `.xls` file and format IDs as text or with their intended leading zeros. |
 | Reporting | Export lecture attendance, individual student summaries, and students at or below the 25% attendance threshold. |
 | Persistence | Save local application data under `StudentAttendanc/data/attendance-data.dat`. |
 
@@ -54,16 +54,11 @@ mvn clean package
 
 The JavaFX Maven plugin downloads the required platform-specific JavaFX artifacts automatically. The application stores local data in the ignored `data/` directory after the first save.
 
-## Default Login
+## Local-use notes
 
-A fresh installation initializes the system-manager account with the following credentials:
+This is a local desktop project, not a hosted attendance service. Use synthetic records when evaluating it. Change the preconfigured demo credentials before entering any private student data, and do not share the local data directory.
 
-| Field | Value |
-| --- | --- |
-| Username | `admin` |
-| Password | `admin@gmail.com` |
-
-Change the credentials from the system-manager screen after the first login. Teaching-assistant accounts can be created after a course has been registered.
+The unit tests use generated sample records. Run them with `mvn test` from `StudentAttendanc/`.
 
 ## Project Structure
 
