@@ -3,6 +3,8 @@ package com.studentattendance.models;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 
 import java.io.FileInputStream;
@@ -13,9 +15,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Locale;
 
 
 public class Lecture implements Serializable{
+    private static final long serialVersionUID = 3841994984695127389L;
+
     private String name;
     private String address;
     private Course course;
@@ -68,36 +73,33 @@ public class Lecture implements Serializable{
         lectureAttendance.remove(student);
     }
     public Student getLectureAttendanceById(String id) {
+        if (id == null || id.isBlank()) return null;
         for (Student student : lectureAttendance) {
-            if (student.getId().equals(id)) {
-                return student;
-            }
+            if (id.equals(student.getId())) return student;
         }
         return null;
     }
 
     public void setLectureAttendanceById(String id) {
-        ArrayList<Student> students = getCourse().getStudents();
-        for (Student student : students) {
-            if (student.getId().equals(id)) {
+        if (id == null || id.isBlank() || getLectureAttendanceById(id) != null) return;
+        for (Student student : getCourse().getStudents()) {
+            if (id.equals(student.getId())) {
                 lectureAttendance.add(student);
+                return;
             }
         }
     }
-    public void setLectureExcelAttendance(HSSFWorkbook AttendanceFile){
-        HSSFSheet sheet = AttendanceFile.getSheetAt(0);
+
+    public void setLectureExcelAttendance(HSSFWorkbook attendanceFile) {
+        if (attendanceFile.getNumberOfSheets() == 0) return;
+        DataFormatter formatter = new DataFormatter(Locale.ROOT);
+        HSSFSheet sheet = attendanceFile.getSheetAt(0);
         for (Row row : sheet) {
             Cell cell = row.getCell(0);
-            String studentId = "";
-            if (cell != null) {
-                switch (cell.getCellType()) {
-                    case STRING -> studentId = cell.getStringCellValue();
-                    case NUMERIC -> studentId = (int) (cell.getNumericCellValue()) + "";
-                }
-                if (getLectureAttendanceById(studentId) == null) {
-                    setLectureAttendanceById(studentId);
-                }
-            }
+            if (cell == null) continue;
+            CellType type = cell.getCellType();
+            if (type != CellType.STRING && type != CellType.NUMERIC) continue;
+            setLectureAttendanceById(formatter.formatCellValue(cell).strip());
         }
     }
     public void exportAttendance(String path) throws IOException {

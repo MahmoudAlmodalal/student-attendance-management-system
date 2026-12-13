@@ -1,8 +1,11 @@
 package com.studentattendance.models;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class Student extends Pearson implements Serializable {
+    private static final long serialVersionUID = -6005038001033880125L;
+
     private ArrayList<Course> courses = new ArrayList<>();
     private String id;
 
@@ -39,8 +42,15 @@ public class Student extends Pearson implements Serializable {
     }
 
     @Override
-    public boolean equals(Object student) {
-        return (student instanceof Student && ((Student) student).getName().equals(getName()));
+    public boolean equals(Object candidate) {
+        if (this == candidate) return true;
+        return candidate instanceof Student other
+                && id != null && !id.isBlank() && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
     }
 
     @Override
